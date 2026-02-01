@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow p-4" id="printArea">
+        <div class="row">
+            <div class="col-6">
+                <h3>CLINIC NAME</h3>
+                <p>123 Medical St.<br>City, Country</p>
+            </div>
+            <div class="col-6 text-end">
+                <h4>INVOICE #{{ invoice.id }}</h4>
+                <p>Date: {{ invoice.issued_date|date:"M d, Y" }}</p>
+            </div>
+        </div>
+        <hr>
+        
+        <div class="row mb-4">
+            <div class="col-6">
+                <strong>Bill To:</strong><br>
+                {{ invoice.patient.name }}<br>
+                {{ invoice.patient.address }}<br>
+                {{ invoice.patient.phone }}
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Service Description</th>
+                    <th class="text-end">Cost</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in invoice.services.all %}
+                <tr>
+                    <td>{{ service.name }}</td>
+                    <td class="text-end">${{ service.cost }}</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td class="text-end"><strong>Total:</strong></td>
+                    <td class="text-end"><strong>${{ invoice.total_amount }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="mt-4">
+            <p><strong>Status:</strong> {{ invoice.status }}</p>
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <button onclick="window.print()" class="btn btn-lg btn-success">🖨 Print Invoice</button>
+        <a href="{% url 'invoice_list' %}" class="btn btn-lg btn-secondary">Back</a>
+    </div>
+</div>
+
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+    .btn, .sidebar { display: none !important; }
+}
+</style>
+{% endblock %}

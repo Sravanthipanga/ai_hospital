@@ -1,0 +1,64 @@
+{% extends 'base_doctor.html' %} {% block content %}
+<div class="container mt-4">
+    <div class="card shadow p-5" id="rx-print-area" style="max-width: 800px; margin: auto; border: 2px solid #000;">
+        
+        <div class="row border-bottom pb-3 mb-3">
+            <div class="col-6">
+                <h2 class="text-primary">CLINIC NAME</h2>
+                <small>123 Health St, Wellness City</small><br>
+                <small>Phone: (555) 123-4567</small>
+            </div>
+            <div class="col-6 text-end">
+                <h4>Dr. {{ prescription.appointment.doctor.user.get_full_name }}</h4>
+                <p class="text-muted">{{ prescription.appointment.doctor.specialization }}</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <strong>Patient:</strong> {{ prescription.appointment.patient.name }}<br>
+                <strong>Age/Gender:</strong> {{ prescription.appointment.patient.age }} / {{ prescription.appointment.patient.gender }}
+            </div>
+            <div class="col-6 text-end">
+                <strong>Date:</strong> {{ prescription.date|date:"M d, Y" }}<br>
+                <strong>Rx ID:</strong> #{{ prescription.id }}
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h1 style="font-family: serif; font-style: italic;">Rx</h1>
+            <div class="p-3 bg-light border rounded">
+                <pre style="font-family: inherit; font-size: 1.1rem;">{{ prescription.medicine_details }}</pre>
+            </div>
+        </div>
+
+        {% if prescription.instructions %}
+        <div class="mb-5">
+            <h5>Instructions:</h5>
+            <p>{{ prescription.instructions }}</p>
+        </div>
+        {% endif %}
+
+        <div class="row mt-5 pt-5">
+            <div class="col-6 offset-6 text-end">
+                <div style="border-top: 1px solid #000; width: 200px; display: inline-block;"></div>
+                <p>Doctor's Signature</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4 no-print">
+        <button onclick="window.print()" class="btn btn-lg btn-success">🖨 Print Prescription</button>
+        <button onclick="history.back()" class="btn btn-secondary">Back</button>
+    </div>
+</div>
+
+<style>
+    @media print {
+        body * { visibility: hidden; }
+        #rx-print-area, #rx-print-area * { visibility: visible; }
+        #rx-print-area { position: absolute; left: 0; top: 0; width: 100%; border: none !important; }
+        .no-print { display: none; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="card shadow" style="max-width: 800px; margin: auto;">
+    <div class="card-header bg-success text-white">
+        <h4>Register New Patient</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">{{ form.name|as_crispy_field }}</div>
+                <div class="col-md-3">{{ form.age|as_crispy_field }}</div>
+                <div class="col-md-3">{{ form.gender|as_crispy_field }}</div>
+                <div class="col-md-6">{{ form.phone|as_crispy_field }}</div>
+                <div class="col-md-6">{{ form.blood_group|as_crispy_field }}</div>
+                <div class="col-md-6">{{ form.email|as_crispy_field }}</div>
+                <div class="col-md-12">{{ form.address|as_crispy_field }}</div>
+                <div class="col-md-12">{{ form.medical_history|as_crispy_field }}</div>
+            </div>
+            <button type="submit" class="btn btn-success mt-3 w-100">Save Patient</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

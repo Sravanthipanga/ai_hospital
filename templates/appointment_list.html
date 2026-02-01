@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Appointments</h2>
+    <a href="{% url 'book_appointment' %}" class="btn btn-primary">+ Book Appointment</a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date / Time</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.date }} <br> <small>{{ appt.time }}</small></td>
+                    <td>{{ appt.patient.name }}</td>
+                    <td>{{ appt.doctor }}</td>
+                    <td>{{ appt.reason }}</td>
+                    <td>
+    {% if appt.status == 'Pending' %}
+        <span class="badge bg-warning text-dark">Pending</span>
+    {% elif appt.status == 'Confirmed' %}
+        <span class="badge bg-primary">Confirmed</span>
+    {% elif appt.status == 'Completed' %}
+        <span class="badge bg-success">Completed</span>
+    {% else %}
+        <span class="badge bg-danger">Cancelled</span>
+    {% endif %}
+    
+    <a href="{% url 'update_appointment' appt.pk %}" class="btn btn-sm btn-outline-secondary ms-2">
+        ✏️ Edit
+    </a>
+</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">No appointments scheduled.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

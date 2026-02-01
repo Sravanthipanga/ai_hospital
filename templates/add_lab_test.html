@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="card shadow" style="max-width: 700px; margin: auto;">
+    <div class="card-header bg-danger text-white">
+        <h4>🧪 Record New Lab Test</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">{{ form.patient|as_crispy_field }}</div>
+                <div class="col-md-6">{{ form.test_name|as_crispy_field }}</div>
+                <div class="col-md-12">{{ form.description|as_crispy_field }}</div>
+                <div class="col-md-12">{{ form.result|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.cost|as_crispy_field }}</div>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 mt-3">Save Result</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

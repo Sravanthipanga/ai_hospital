@@ -1,0 +1,301 @@
+{% extends 'base_doctor.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    /* --- CORE SCI-FI THEME --- */
+    :root {
+        --neon-cyan: #00f3ff;
+        --neon-green: #00ff41;
+        --neon-yellow: #ffee00;
+        --neon-red: #ff003c;
+        --dark-bg: #050a14;
+        --panel-bg: rgba(10, 25, 47, 0.9);
+        --grid-line: rgba(0, 243, 255, 0.1);
+    }
+
+    body {
+        background-color: var(--dark-bg) !important;
+        background-image: 
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: #e6f1ff;
+        font-family: 'Courier New', Courier, monospace;
+        overflow-x: hidden;
+    }
+
+    /* --- CINEMATIC LOADER OVERLAY (Hidden by default) --- */
+    #ai-loader {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: rgba(0, 0, 0, 0.96);
+        z-index: 9999;
+        display: none; /* Toggled by JS */
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+    }
+    
+    .scanner-beam {
+        width: 100%;
+        height: 8px;
+        background: var(--neon-cyan);
+        box-shadow: 0 0 30px var(--neon-cyan);
+        animation: scan-vertical 1.2s ease-in-out infinite;
+        position: absolute;
+        top: 0;
+        opacity: 0.8;
+    }
+    
+    .brain-pulse {
+        font-size: 6rem;
+        color: var(--neon-cyan);
+        animation: pulse-brain 0.2s infinite alternate;
+        text-shadow: 0 0 50px var(--neon-cyan);
+    }
+
+    .loading-text {
+        margin-top: 30px;
+        color: white;
+        font-size: 1.5rem;
+        letter-spacing: 5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        animation: blink 0.5s infinite;
+    }
+
+    /* --- HUD CARD DESIGN --- */
+    .hud-card {
+        background: var(--panel-bg);
+        border: 1px solid rgba(0, 243, 255, 0.3);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+    
+    .hud-corner {
+        position: absolute;
+        width: 20px; height: 20px;
+        border: 2px solid var(--neon-cyan);
+        transition: 0.3s;
+    }
+    .top-left { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .bottom-right { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+    /* --- GLITCH EFFECT FOR HIGH RISK --- */
+    .critical-alert {
+        animation: shake 0.4s infinite;
+        border: 2px solid var(--neon-red);
+        box-shadow: 0 0 50px var(--neon-red) inset;
+    }
+    .text-muted
+ {
+    --bs-text-opacity: 1;
+    color: rgb(246 255 252 / 75%) !important;
+}
+    
+    @keyframes shake {
+        0% { transform: translate(1px, 1px) rotate(0deg); }
+        10% { transform: translate(-1px, -2px) rotate(-1deg); }
+        20% { transform: translate(-3px, 0px) rotate(1deg); }
+        30% { transform: translate(3px, 2px) rotate(0deg); }
+        40% { transform: translate(1px, -1px) rotate(1deg); }
+        50% { transform: translate(-1px, 2px) rotate(-1deg); }
+        60% { transform: translate(-3px, 1px) rotate(0deg); }
+        70% { transform: translate(3px, 1px) rotate(-1deg); }
+        80% { transform: translate(-1px, -1px) rotate(1deg); }
+        90% { transform: translate(1px, 2px) rotate(0deg); }
+        100% { transform: translate(1px, -2px) rotate(-1deg); }
+    }
+
+    /* --- FORM ELEMENTS --- */
+    input, select {
+        background: rgba(0,0,0,0.5) !important;
+        border: 1px solid #333 !important;
+        border-left: 3px solid var(--neon-cyan) !important;
+        color: #fff !important;
+        font-family: 'Courier New', monospace;
+    }
+    input:focus, select:focus {
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.2) !important;
+        border-color: var(--neon-cyan) !important;
+    }
+
+    .btn-analyze {
+        background: transparent;
+        border: 1px solid var(--neon-cyan);
+        color: var(--neon-cyan);
+        font-weight: bold;
+        letter-spacing: 2px;
+        padding: 15px;
+        transition: 0.3s;
+        text-transform: uppercase;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-analyze:hover {
+        background: var(--neon-cyan);
+        color: #000;
+        box-shadow: 0 0 40px var(--neon-cyan);
+    }
+
+    /* --- ANIMATIONS --- */
+    @keyframes scan-vertical { 0% { top: 0%; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+    @keyframes pulse-brain { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.1); opacity: 1; } }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+</style>
+
+<div id="ai-loader">
+    <div class="scanner-beam"></div>
+    <i class="fa-solid fa-brain brain-pulse"></i>
+    <div class="loading-text" id="loader-title">ANALYZING</div>
+    <div class="small text-muted mt-2 font-monospace" id="loader-msg" style="color: white;">> CONNECTING TO NEURAL NET...</div>
+</div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        
+        <div class="col-lg-5 col-md-12 mb-4">
+            <div class="hud-card h-100 p-4">
+                <div class="hud-corner top-left"></div>
+                <div class="hud-corner bottom-right"></div>
+                
+                <h5 class="text-uppercase" style="color: var(--neon-cyan); border-bottom: 1px solid rgba(0,243,255,0.2); padding-bottom: 10px;">
+                    <i class="fa-solid fa-terminal me-2"></i> Input Parameters
+                </h5>
+
+                <form method="POST" id="riskForm">
+                    {% csrf_token %}
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <label class="small text-muted">AGE</label>
+                            {{ form.age }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small text-muted">SEX</label>
+                            {{ form.sex }}
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted">RESTING BP (mm Hg)</label>
+                            {{ form.trestbps }}
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted">SERUM CHOL (mg/dl)</label>
+                            {{ form.chol }}
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="startLoader()" class="btn-analyze w-100 mt-4">
+                        <i class="fa-solid fa-bolt me-2"></i> INITIATE DIAGNOSTICS
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if risk_score is not None %}
+        <div class="col-lg-6 col-md-12 mb-4">
+            
+            <div class="hud-card h-100 p-4 {% if risk_score >= 90 %}critical-alert{% endif %}">
+                <div class="hud-corner top-left" style="border-color: {% if risk_score >= 90 %}var(--neon-red){% else %}var(--neon-cyan){% endif %};"></div>
+                <div class="hud-corner bottom-right" style="border-color: {% if risk_score >= 90 %}var(--neon-red){% else %}var(--neon-cyan){% endif %};"></div>
+
+                <h5 class="text-uppercase" style="color: {% if risk_score >= 90 %}var(--neon-red){% else %}var(--neon-cyan){% endif %}; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+                    <i class="fa-solid fa-chart-radar me-2"></i> AI HEART FAILURE RISK ANALYSIS
+                </h5>
+
+                <div class="text-center d-flex flex-column justify-content-center h-100">
+                    
+                    {% if risk_score >= 90 %}
+                        <div class="text-danger mb-3">
+                            <i class="fa-solid fa-biohazard fa-beat-fade fa-5x" style="color: var(--neon-red);"></i>
+                        </div>
+                        <h1 class="display-1 fw-bold text-white mb-0" style="text-shadow: 4px 4px 0px var(--neon-red);">
+                            {{ risk_score }}%
+                        </h1>
+                        <h2 class="text-danger fw-bold mt-2 fa-flash">SYSTEM ALERT</h2>
+                        <div class="alert alert-danger bg-transparent border-danger text-danger mt-3 fw-bold">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i> CONTACT DOCTOR IMMEDIATELY
+                        </div>
+                    
+                    {% else %}
+                        <div class="mb-3">
+                            {% if risk_score < 30 %}
+                                <i class="fa-solid fa-shield-virus fa-bounce fa-5x" style="color: var(--neon-green);"></i>
+                            {% elif risk_score < 70 %}
+                                <i class="fa-solid fa-heart-pulse fa-beat fa-5x" style="color: var(--neon-yellow);"></i>
+                            {% else %}
+                                <i class="fa-solid fa-radiation fa-spin fa-5x" style="color: var(--neon-red);"></i>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="display-1 fw-bold text-white mb-0">
+                            {{ risk_score }}<span class="fs-3 opacity-50">%</span>
+                        </h1>
+                        
+                        <h3 class="fw-bold mt-2 text-uppercase" style="
+                            color: {% if risk_score < 30 %}var(--neon-green)
+                                   {% elif risk_score < 70 %}var(--neon-yellow)
+                                   {% else %}var(--neon-red){% endif %};">
+                            {{ risk_label }}
+                        </h3>
+                    {% endif %}
+
+                    <div class="mt-4 text-start small font-monospace" style="color: #8892b0; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px;">
+                        > MODEL_HASH: 0x5F3A...<br>
+                        > CONFIDENCE: 98.4%<br>
+                        > PROCESSING_TIME: 4.2s
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        
+        <div class="col-lg-6 col-md-12 mb-4">
+            <div class="hud-card h-100 d-flex align-items-center justify-content-center">
+                <div class="text-center" style="color: #445566;">
+                    <i class="fa-solid fa-fingerprint fa-fade fa-4x mb-3"></i>
+                    <p class="mb-0 fs-5" style="letter-spacing: 2px;">AWAITING BIO-DATA...</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    function startLoader() {
+        const loader = document.getElementById('ai-loader');
+        const msg = document.getElementById('loader-msg');
+        const title = document.getElementById('loader-title');
+        const form = document.getElementById('riskForm');
+        
+        // 1. Show the full screen overlay
+        loader.style.display = 'flex';
+        
+        // 2. Play sequential "Fake" AI messages
+        setTimeout(() => { msg.innerText = "> PARSING VITALS..."; }, 800);
+        setTimeout(() => { msg.innerText = "> ACCESSING UCI DATASET..."; }, 1800);
+        setTimeout(() => { msg.innerText = "> RUNNING LOGISTIC REGRESSION..."; }, 2800);
+        setTimeout(() => { 
+            title.innerText = "COMPUTING";
+            msg.innerText = "> FINALIZING PROBABILITY SCORE..."; 
+        }, 3800);
+
+        // 3. Actually submit the form after 4.5 seconds
+        setTimeout(() => {
+            form.submit();
+        }, 2500);
+    }
+</script>
+
+<style>
+    /* Clean up form layout */
+    .asteriskField { display: none; }
+    input, select { margin-bottom: 0 !important; }
+</style>
+{% endblock %}

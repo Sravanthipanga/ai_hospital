@@ -1,0 +1,19 @@
+{% extends 'base_doctor.html' %}
+
+{% block content %}
+<h3>My Patients</h3>
+<ul class="list-group mt-3">
+    {% for patient in patients %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ patient.name }}</strong> ({{ patient.age }} yrs)
+            <br>
+            <small class="text-muted">{{ patient.phone }}</small>
+        </div>
+       <a href="{% url 'patient_history' patient.id %}" class="btn btn-sm btn-info text-white rounded-pill">View History</a>
+    </li>
+    {% empty %}
+    <li class="list-group-item">No patients assigned yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

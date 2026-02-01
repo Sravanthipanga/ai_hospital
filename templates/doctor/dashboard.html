@@ -1,0 +1,146 @@
+{% extends 'base_doctor.html' %}
+
+{% block content %}
+<style>
+    /* Gradient Stats Cards */
+    .doc-stat-card {
+        border-radius: 12px;
+        color: white;
+        padding: 25px;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    .doc-stat-card:hover { transform: translateY(-5px); }
+    .doc-stat-card h3 { font-size: 2.5rem; font-weight: 700; margin: 0; }
+    .doc-stat-card p { font-size: 0.9rem; opacity: 0.9; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+    .doc-stat-icon { position: absolute; right: 20px; bottom: 15px; font-size: 3.5rem; opacity: 0.2; }
+
+    /* Gradients specific to Doctor workflow */
+    .bg-gradient-warning { background: linear-gradient(135deg, #f6c23e, #dda20a); }
+    .bg-gradient-success { background: linear-gradient(135deg, #1cc88a, #13855c); }
+    .bg-gradient-info    { background: linear-gradient(135deg, #36b9cc, #258391); }
+
+    /* Table Styling */
+    .table-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+    .table-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        padding: 20px;
+    }
+    .custom-table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #888;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    .custom-table td {
+        vertical-align: middle;
+        padding: 15px;
+        font-size: 0.95rem;
+    }
+    .btn-pill { border-radius: 50px; padding: 5px 15px; font-size: 0.85rem; }
+</style>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="doc-stat-card bg-gradient-warning">
+            <p>Pending Appointments</p>
+            <h3>{{ pending_count }}</h3>
+            <i class="fa-solid fa-clock doc-stat-icon"></i>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="doc-stat-card bg-gradient-success">
+            <p>Completed Visits</p>
+            <h3>{{ completed_count }}</h3>
+            <i class="fa-solid fa-clipboard-check doc-stat-icon"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card table-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark">
+                    <i class="fa-solid fa-calendar-day text-primary me-2"></i> Today's Schedule
+                </h5>
+                <span class="badge bg-light text-dark border">{{ todays_appointments|length }} Patients</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover custom-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Patient Name</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Rx (Prescription)</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in todays_appointments %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-primary">
+                                    <i class="fa-regular fa-clock me-1"></i> {{ appt.time }}
+                                </td>
+                                <td>
+                                    <strong>{{ appt.patient.name }}</strong>
+                                </td>
+                                <td class="text-muted">{{ appt.reason }}</td>
+                                <td>
+                                    {% if appt.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark bg-opacity-75">Pending</span>
+                                    {% elif appt.status == 'Confirmed' %}
+                                        <span class="badge bg-primary bg-opacity-75">Confirmed</span>
+                                    {% elif appt.status == 'Completed' %}
+                                        <span class="badge bg-success bg-opacity-75">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-danger bg-opacity-75">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if appt.has_prescription %}
+                                        <a href="{% url 'prescription_detail' appt.prescription.id %}" class="btn btn-sm btn-outline-info btn-pill">
+                                            <i class="fa-solid fa-file-prescription"></i> View Rx
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'add_prescription' appt.id %}" class="btn btn-sm btn-outline-success btn-pill">
+                                            <i class="fa-solid fa-pen-nib"></i> Prescribe
+                                        </a>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'update_appointment' appt.id %}" class="btn btn-primary btn-sm btn-pill shadow-sm">
+                                        Start Checkup <i class="fa-solid fa-chevron-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-mug-hot fa-3x mb-3 opacity-25"></i><br>
+                                    No appointments scheduled for today.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

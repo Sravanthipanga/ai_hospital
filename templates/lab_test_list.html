@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Laboratory Reports</h2>
+    <a href="{% url 'add_lab_test' %}" class="btn btn-primary">+ Add New Result</a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Test Name</th>
+                    <th>Result Summary</th>
+                    <th>Cost</th>
+                    <th>Conducted By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td>{{ test.date|date:"M d, Y" }}</td>
+                    <td>{{ test.patient.name }}</td>
+                    <td><strong>{{ test.test_name }}</strong></td>
+                    <td>{{ test.result|truncatechars:50 }}</td>
+                    <td>${{ test.cost }}</td>
+                    <td>{{ test.conducted_by.username }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No lab records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

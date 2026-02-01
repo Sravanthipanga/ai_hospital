@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📊 Generate Reports</h2>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <div class="col-md-4">
+                <label>Start Date</label>
+                {{ form.start_date }}
+            </div>
+            <div class="col-md-4">
+                <label>End Date</label>
+                {{ form.end_date }}
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Search Records</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if report_data %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="alert alert-success text-center">
+            <h4>Total Income</h4>
+            <h2 class="fw-bold">${{ total_income }}</h2>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="alert alert-warning text-center">
+            <h4>Total Appointments</h4>
+            <h2 class="fw-bold">{{ total_appointments }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-dark text-white">
+        Report: {{ report_data.start }} to {{ report_data.end }}
+    </div>
+    <div class="card-body">
+        <h5>Detailed Invoices</h5>
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in report_data.invoices %}
+                <tr>
+                    <td>{{ inv.issued_date|date:"M d, Y" }}</td>
+                    <td>{{ inv.patient.name }}</td>
+                    <td>${{ inv.total_amount }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No income found in this period.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

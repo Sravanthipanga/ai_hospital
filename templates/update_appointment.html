@@ -1,0 +1,23 @@
+{% extends base_template %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="card shadow" style="max-width: 500px; margin: auto;">
+    <div class="card-header bg-info text-white">
+        <h4>Update Status</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Patient:</strong> {{ appointment.patient.name }}</p>
+        <p><strong>Doctor:</strong> {{ appointment.doctor }}</p>
+        <p><strong>Date:</strong> {{ appointment.date }} at {{ appointment.time }}</p>
+        <hr>
+        
+        <form method="POST">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-info w-100 mt-3 text-white">Update Status</button>
+            <a href="{% url 'appointment_list' %}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
